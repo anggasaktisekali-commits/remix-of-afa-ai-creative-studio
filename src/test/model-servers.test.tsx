@@ -16,9 +16,12 @@ describe("manual server cards", () => {
       for (const server of servers) {
         expect(server.resolutions).toEqual(base.resolutions);
         expect(server.durations).toEqual(base.durations);
-        expect(server.modes).toEqual(base.modes);
-        expect(server.refLimits).toEqual(base.refLimits);
-        expect(server.maxPromptChars).toBe(base.maxPromptChars);
+        // Gemini Omni 1.2 Flash has rules for Server 1 only; gemini-omni.test.ts covers its cards.
+        if (base.id !== "gemini-omni-1.2-flash") {
+          expect(server.modes).toEqual(base.modes);
+          expect(server.refLimits).toEqual(base.refLimits);
+          expect(server.maxPromptChars).toBe(base.maxPromptChars);
+        }
         for (const resolution of base.resolutions) for (const duration of base.durations) {
           expect(videoCost(server, duration, resolution)).toBe(videoCost(base, duration, resolution));
         }

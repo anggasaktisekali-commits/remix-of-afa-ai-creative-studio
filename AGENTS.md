@@ -39,7 +39,7 @@ use the editor.
 - Video duration availability is keyed by model, resolution, and duration; both owner controls and generator selection must use that pair so disabling one resolution's duration never disables another's.
 - Keep DEPLOY-CLOUDFLARE.md as the standalone migration handoff; documenting future Cloudflare deployment must not alter the active Lovable configuration or the approved UI.
 - Model list and capabilities live only in src/lib/studio.ts (VIDEO_MODELS) so new models need no page rewrites.
-- Additional server cards are derived from each base model in VIDEO_MODELS with independent IDs and localized videoModelLabel; separate control keys preserve manual maintenance and resolution/duration choices without duplicating capabilities.
+- Additional server cards are derived from each base model in VIDEO_MODELS with independent IDs and localized videoModelLabel; separate control keys preserve manual maintenance and resolution/duration choices without duplicating capabilities. Rules the owner gives for Server 1 only go on the base model, with the Server 2/3 values kept in SERVER_CARD_RULES, so one server's rule never leaks to the others.
 - Studio data is in-memory (src/components/studio/store.tsx) until Lovable Cloud is added; swap the store, not the pages.
 - All interface text lives in src/lib/i18n.tsx (DICT); each key is a tuple in LANGS order (id, en, ms, ar, zh) and every screen reads it with useI18n().t — no hardcoded visible text, so a new language is one more tuple slot.
 - The chosen language is a module-level store read with useSyncExternalStore (not React context) so error and not-found screens can translate too.

@@ -125,7 +125,7 @@ const MUSE2_PRICES = {
   "720p": { 10: 100, 15: 125, 30: 200, 45: 300, 60: 400 },
   "1080p": { 10: 200, 15: 225, 30: 300, 45: 400, 60: 500 },
 };
-const muse2ImageRefs = (maxImages: number): RefLimits => ({ maxImages, maxVideos: 0, maxAudios: 0, maxVideoSeconds: 0, maxAudioSeconds: 0 });
+const imageOnlyRefs = (maxImages: number): RefLimits => ({ maxImages, maxVideos: 0, maxAudios: 0, maxVideoSeconds: 0, maxAudioSeconds: 0 });
 
 const BASE_VIDEO_MODELS: VideoModel[] = [
   { id: "seedance-2.5", name: "Seedance 2.5", description: { id: "Gerakan sinematik dengan detail tinggi.", en: "Cinematic motion with rich detail.", ms: "Gerakan sinematik dengan perincian tinggi.", ar: "حركة سينمائية بتفاصيل عالية.", zh: "电影级运镜，细节丰富。" }, glyph: "wave", icon: seedanceIcon.url, cover: seedanceCover.url, videoCoverPosition: "85% 15%", available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: SEEDANCE_DURATIONS, pricing: "per-second", creditsPerSecond: 8, refLimits: SEEDANCE_REFS, maxPromptChars: 20000 },
@@ -135,7 +135,12 @@ const BASE_VIDEO_MODELS: VideoModel[] = [
   { id: "black-falcon-prime", name: "HappyWan Prime", description: { id: "Kualitas tertinggi untuk hasil akhir.", en: "Top quality for final results.", ms: "Kualiti tertinggi untuk hasil akhir.", ar: "أعلى جودة للنتائج النهائية.", zh: "最高画质，适合成片。" }, glyph: "crest", icon: wanIcon.url, cover: happywanPrimeCover.url, available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: FALCON_DURATIONS, pricing: "per-second", creditsPerSecond: 14, refLimits: FALCON_REFS, maxPromptChars: 20000 },
   { id: "wan-3.0", name: "Wan 3.0", description: { id: "Video realistis dengan gerakan yang natural.", en: "Realistic video with natural motion.", ms: "Video realistik dengan gerakan semula jadi.", ar: "فيديو واقعي بحركة طبيعية.", zh: "动作自然的逼真视频。" }, glyph: "wave", icon: wanIcon.url, cover: wanCover.url, available: false, aspectRatios: RATIOS, resolutions: WAN_RESOLUTIONS, durations: SEEDANCE_DURATIONS, pricing: "flat", creditsPerVideo: 300, refLimits: WAN_REFS, maxPromptChars: 20000 },
   { id: "wan-3.0-prime", name: "Wan 3.0 Prime", description: { id: "Detail dan konsistensi karakter kelas premium.", en: "Premium detail and character consistency.", ms: "Perincian premium dan konsistensi watak.", ar: "تفاصيل فائقة وثبات ممتاز للشخصيات.", zh: "高级细节与角色一致性。" }, glyph: "crest", icon: wanIcon.url, cover: wanPrimeCover.url, available: false, aspectRatios: RATIOS, resolutions: WAN_RESOLUTIONS, durations: SEEDANCE_DURATIONS, pricing: "flat", creditsPerVideo: 600, refLimits: WAN_REFS, maxPromptChars: 20000 },
-  { id: "gemini-omni-1.2-flash", name: "Gemini Omni 1.2 Flash", description: { id: "Generasi video cepat untuk format vertikal dan horizontal.", en: "Fast video generation for vertical and horizontal formats.", ms: "Penjanaan video pantas untuk format menegak dan mendatar.", ar: "إنشاء سريع للفيديو بالتنسيقين العمودي والأفقي.", zh: "快速生成竖屏与横屏视频。" }, glyph: "bolt", icon: geminiIcon.url, cover: geminiCover.url, available: false, aspectRatios: ["9:16", "16:9"], resolutions: ["720p", "1080p"], durations: [5, 10, 15], pricing: "flat", creditsPerVideo: 200, refLimits: OMNI_REFS, maxPromptChars: 15000 },
+  { id: "gemini-omni-1.2-flash", name: "Gemini Omni 1.2 Flash", description: { id: "Generasi video cepat untuk format vertikal dan horizontal.", en: "Fast video generation for vertical and horizontal formats.", ms: "Penjanaan video pantas untuk format menegak dan mendatar.", ar: "إنشاء سريع للفيديو بالتنسيقين العمودي والأفقي.", zh: "快速生成竖屏与横屏视频。" }, glyph: "bolt", icon: geminiIcon.url, cover: geminiCover.url, available: false, aspectRatios: ["9:16", "16:9"], resolutions: ["720p", "1080p"], durations: [5, 10, 15], pricing: "flat", creditsPerVideo: 200, maxPromptChars: 4500,
+    modes: [
+      { id: "text-to-video", labelKey: "mode_text_video" },
+      { id: "frame-to-video", labelKey: "mode_frame_video", refLimits: imageOnlyRefs(1), minImages: 1 },
+      { id: "reference-to-video", labelKey: "mode_reference_video", refLimits: imageOnlyRefs(6) },
+    ] },
   {
     id: "muse-2",
     name: "Muse 2",
@@ -159,8 +164,8 @@ const BASE_VIDEO_MODELS: VideoModel[] = [
     maxPromptChars: 12000,
     modes: [
       { id: "text-to-video", labelKey: "mode_text_video" },
-      { id: "frame-to-video", labelKey: "mode_frame_video", refLimits: muse2ImageRefs(1), minImages: 1 },
-      { id: "reference-to-video", labelKey: "mode_reference_video", refLimits: muse2ImageRefs(20) },
+      { id: "frame-to-video", labelKey: "mode_frame_video", refLimits: imageOnlyRefs(1), minImages: 1 },
+      { id: "reference-to-video", labelKey: "mode_reference_video", refLimits: imageOnlyRefs(20) },
     ],
   },
 ];
@@ -185,11 +190,23 @@ const SERVER_COVERS: Record<string, string> = {
   "muse-2-server-3": perfumeCover.url,
 };
 
-// Each additional card has its own control key; capabilities and prices come from its base model.
+// Rules the owner set for Server 1 only: the Server 2/3 cards of these models keep the values listed here, without modes.
+const SERVER_CARD_RULES: Record<string, { maxPromptChars: number; refLimits: RefLimits }> = {
+  "gemini-omni-1.2-flash": { maxPromptChars: 15000, refLimits: OMNI_REFS },
+};
+
+function serverCardBase(model: VideoModel): VideoModel {
+  const rules = SERVER_CARD_RULES[model.id];
+  if (!rules) return model;
+  const { modes: _server1Modes, ...rest } = model;
+  return { ...rest, ...rules };
+}
+
+// Each additional card has its own control key; capabilities and prices come from its base model unless SERVER_CARD_RULES says otherwise.
 export const VIDEO_MODELS: VideoModel[] = BASE_VIDEO_MODELS.flatMap((model) => [
   model,
   ...([2, 3] as const).map((server): VideoModel => ({
-    ...model,
+    ...serverCardBase(model),
     id: `${model.id}-server-${server}`,
     baseModelId: model.id,
     server,
