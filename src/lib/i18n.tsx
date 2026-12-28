@@ -83,6 +83,7 @@ export const DICT = {
   n_credits: ["{n} kredit", "{n} credits", "{n} kredit", "{n} رصيد", "{n} 点数"],
   generate: ["Generate", "Generate", "Jana", "إنشاء", "生成"],
   not_connected: ["{name} belum terhubung. API model akan dipasang nanti; prompt kamu tetap tersimpan di sini.", "{name} isn't connected yet. The model will be connected later; your prompt stays here.", "{name} belum disambungkan. API model akan dipasang kemudian; prompt anda kekal di sini.", "{name} غير متصل بعد. سيتم ربط النموذج لاحقًا، وسيبقى وصفك محفوظًا هنا.", "{name} 尚未接入。模型稍后接入，你的提示词会保留在这里。"],
+  refs_used: ["Referensi yang dipakai", "References used", "Rujukan yang digunakan", "المراجع المستخدمة", "使用的参考素材"],
   job_running: ["Sedang dibuat", "Generating", "Sedang dijana", "جارٍ الإنشاء", "生成中"],
   job_elapsed: ["Waktu berjalan", "Elapsed time", "Masa berlalu", "الوقت المنقضي", "已用时间"],
   job_failed: ["Gagal: melewati batas {n} menit", "Failed: passed the {n}-minute limit", "Gagal: melebihi had {n} minit", "فشل: تجاوز حد {n} دقيقة", "失败：超过 {n} 分钟上限"],

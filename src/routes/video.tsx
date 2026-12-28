@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
 import { PageHeader, FilterChips, AvailableToggle } from "@/components/studio/app-shell";
 import { ModelGlyph } from "@/components/studio/model-glyph";
-import { useGenerate, PromptBox, References, Choice, probeVideo, probeAudioDuration } from "@/components/studio/generator";
+import { useGenerate, useRemake, PromptBox, References, Choice, probeVideo, probeAudioDuration } from "@/components/studio/generator";
 import { Button } from "@/components/ui/button";
 import { useStudio } from "@/components/studio/store";
-import { VIDEO_MODELS, videoModelLabel, videoCost, videoDurationEnabled, visibleVideoModels, checkRefs, checkModeRefs, REF_VIDEO_MAX_BYTES, REF_AUDIO_MAX_BYTES, type UserAsset, type VideoModeId } from "@/lib/studio";
+import { VIDEO_MODELS, videoModelLabel, videoCost, videoDurationEnabled, visibleVideoModels, checkRefs, checkModeRefs, REF_VIDEO_MAX_BYTES, REF_AUDIO_MAX_BYTES, type GenRequest, type UserAsset, type VideoModeId } from "@/lib/studio";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/video")({
@@ -22,18 +22,19 @@ function VideoGenerator() {
   const { t, n, lang } = useI18n();
   const { videoControls } = useStudio();
   const generate = useGenerate();
-  const requested = VIDEO_MODELS.find((m) => m.id === search.model);
+  const draft = useRemake("video");
+  const requested = VIDEO_MODELS.find((m) => m.id === (draft?.modelId ?? search.model));
   const initial = requested ?? VIDEO_MODELS.find((m) => videoControls[m.id]?.enabled) ?? VIDEO_MODELS[0]!;
   const [modelId, setModelId] = useState(initial.id);
   const selected = VIDEO_MODELS.find((m) => m.id === modelId);
   const model = selected ?? initial;
   const control = videoControls[model.id]!;
-  const [prompt, setPrompt] = useState(search.prompt ?? "");
+  const [prompt, setPrompt] = useState(draft?.prompt ?? search.prompt ?? "");
   const [refs, setRefs] = useState<UserAsset[]>([]);
-  const [ratioChoice, setRatioChoice] = useState(initial.aspectRatios[0]!);
-  const [resChoice, setResChoice] = useState(initial.resolutions[0]!);
-  const [durChoice, setDurChoice] = useState(initial.durations[0]!);
-  const [modeChoice, setModeChoice] = useState<VideoModeId | null>(initial.modes?.[0]?.id ?? null);
+  const [ratioChoice, setRatioChoice] = useState(draft?.settings.ratio ?? initial.aspectRatios[0]!);
+  const [resChoice, setResChoice] = useState(draft?.settings.resolution ?? initial.resolutions[0]!);
+  const [durChoice, setDurChoice] = useState(draft?.settings.duration ?? initial.durations[0]!);
+  const [modeChoice, setModeChoice] = useState<VideoModeId | null>(draft?.settings.mode ?? initial.modes?.[0]?.id ?? null);
   const ratio = model.aspectRatios.includes(ratioChoice) ? ratioChoice : model.aspectRatios[0]!;
   const res = model.resolutions.find((r) => r === resChoice && control.resolutions[r] !== false)
     ?? model.resolutions.find((r) => control.resolutions[r] !== false)
@@ -114,6 +115,12 @@ function VideoGenerator() {
     }
     setRefs(next);
   };
+  // Recreated references pass the same checks as newly added ones.
+  useEffect(() => {
+    if (draft && draft.refs.length > 0) void updateRefs(draft.refs);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const request: GenRequest = { tool: "video", modelId: model.id, prompt, refs, settings: { ...(mode ? { mode: mode.id } : {}), ratio, ...(res !== null ? { resolution: res } : {}), ...(dur !== null ? { duration: dur } : {}) } };
   const referenceTitle = mode?.id === "frame-to-video" ? t("frame_start_image") : mode?.id === "reference-to-video" ? t("reference_images") : undefined;
   const referenceHint = mode?.id === "frame-to-video" ? t("frame_start_hint") : mode?.id === "reference-to-video" ? t("reference_images_hint", { n: n(mode.refLimits?.maxImages ?? 0) }) : undefined;
   const cost = dur === null ? 0 : videoCost(model, dur, res);
@@ -199,7 +206,7 @@ function VideoGenerator() {
           <Choice label={t("duration")} value={dur} options={model.durations} onChange={setDurChoice} disabled={model.durations.filter((d) => !videoDurationEnabled(control, res, d))} fmt={(d) => t("seconds", { n: n(d) })} />
           <div className="flex justify-between border-t border-border pt-4 text-sm"><span className="text-muted-foreground">{t("est_cost")}</span><span>{t("n_credits", { n: n(cost) })}</span></div>
           {refIssue && <p role="alert" className="text-xs text-destructive">{t(refIssue.key, { n: n(refIssue.n) })}</p>}
-          <Button size="lg" disabled={checkingRefs || refIssue !== null || !control.enabled || res === null || dur === null || !prompt.trim() || prompt.length > model.maxPromptChars} onClick={() => generate(videoModelLabel(model, lang), prompt)}>{t("generate")}</Button>
+          <Button size="lg" disabled={checkingRefs || refIssue !== null || !control.enabled || res === null || dur === null || !prompt.trim() || prompt.length > model.maxPromptChars} onClick={() => generate(videoModelLabel(model, lang), request)}>{t("generate")}</Button>
         </aside>
       </div>
     </div>

@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
 import { PageHeader, FilterChips, AvailableToggle } from "@/components/studio/app-shell";
-import { useGenerate, PromptBox, References, probeVideo } from "@/components/studio/generator";
+import { useGenerate, useRemake, PromptBox, References, probeVideo } from "@/components/studio/generator";
 import { Button } from "@/components/ui/button";
-import { MOTION_CONTROL, motionCost, motionFamily, visibleMotionModels, pickSingle, videoLengthOk, videoModelLabel, type UserAsset } from "@/lib/studio";
+import { MOTION_CONTROL, motionCost, motionFamily, visibleMotionModels, pickSingle, videoLengthOk, videoModelLabel, type GenRequest, type UserAsset } from "@/lib/studio";
 import { useI18n } from "@/lib/i18n";
 import { useStudio } from "@/components/studio/store";
 import { MaintenanceNotice } from "@/components/studio/tool-controls";
@@ -19,10 +19,11 @@ function Motion() {
   const { t, n, lang } = useI18n();
   const { motionEnabled, motionModels } = useStudio();
   const generate = useGenerate();
-  const [prompt, setPrompt] = useState("");
+  const draft = useRemake("motion");
+  const [prompt, setPrompt] = useState(draft?.prompt ?? "");
   const [video, setVideo] = useState<UserAsset | null>(null);
-  const [image, setImage] = useState<UserAsset | null>(null);
-  const [modelId, setModelId] = useState<string>(MOTION_CONTROL.models[0]!.id);
+  const [image, setImage] = useState<UserAsset | null>(() => draft?.refs.find((ref) => ref.kind === "image") ?? null);
+  const [modelId, setModelId] = useState<string>(MOTION_CONTROL.models.find((m) => m.id === draft?.modelId)?.id ?? MOTION_CONTROL.models[0]!.id);
   const [family, setFamily] = useState("all");
   const [availableOnly, setAvailableOnly] = useState(false);
   const shown = visibleMotionModels(family, availableOnly, motionEnabled, motionModels);
@@ -49,6 +50,13 @@ function Motion() {
       toast.error(t("gj_video_unreadable", { name: next.name }));
     }
   };
+  // A recreated reference video is checked again, like a newly added one.
+  useEffect(() => {
+    const refVideo = draft?.refs.find((ref) => ref.kind === "video");
+    if (refVideo) void onVideo([refVideo]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const request: GenRequest = { tool: "motion", modelId: activeModelId ?? modelId, prompt, refs: [...(video ? [video] : []), ...(image ? [image] : [])], settings: {} };
   // One reference photo only, replaced the same way.
   const onImage = (list: UserAsset[]) => {
     const next = pickSingle(list, image?.id);
@@ -99,7 +107,7 @@ function Motion() {
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">{t("est_cost")}</span><span data-testid="mc-cost">{t("n_credits", { n: n(unavailable ? 0 : motionCost(activeModelId!)) })}</span></div>
             <p className="mt-1 text-xs text-muted-foreground">{t("mc_flat")}</p>
           </div>
-          <Button size="lg" disabled={unavailable || !video || !image || prompt.length > MOTION_CONTROL.maxPromptChars} onClick={() => generate(activeModel ? videoModelLabel(activeModel, lang) : MOTION_CONTROL.name, prompt)}>{unavailable ? t("maintenance") : t("generate")}</Button>
+          <Button size="lg" disabled={unavailable || !video || !image || prompt.length > MOTION_CONTROL.maxPromptChars} onClick={() => generate(activeModel ? videoModelLabel(activeModel, lang) : MOTION_CONTROL.name, request)}>{unavailable ? t("maintenance") : t("generate")}</Button>
         </aside>
       </div>
     </div>

@@ -59,3 +59,4 @@ use the editor.
 - Top-up packs live only in CREDIT_PACKS in src/lib/studio.ts as base credits + bonus; totals, saving percent and price per credit are derived by helpers, so a price change never touches the page.
 - The dashboard lists base video models only; server cards appear in Video Generator and Settings, because the dashboard is an overview.
 - Settings is the account menu; owner maintenance controls render only through AdminPanel on /admin, gated by isAdmin(user.email) from the studio store, so a real sign-in only has to fill the store's user. The client gate is not security: any server that stores flags must re-check the admin itself.
+- Every Generate button builds a GenRequest (tool, model, prompt, references, settings) that travels on the job and its gallery result; the result window and "recreate" read only that, and tool pages take it through useRemake and re-run their own reference checks, so a new tool or setting needs no gallery change.

@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
 import { PageHeader } from "@/components/studio/app-shell";
-import { useGenerate, PromptBox, References, Choice, probeVideo } from "@/components/studio/generator";
+import { useGenerate, useRemake, PromptBox, References, Choice, probeVideo } from "@/components/studio/generator";
 import { Button } from "@/components/ui/button";
-import { GENJUTSU, genjutsuCost, genjutsuVideoOk, pickGenjutsuServer, ratioLabel, type UserAsset } from "@/lib/studio";
+import { GENJUTSU, genjutsuCost, genjutsuVideoOk, pickGenjutsuServer, ratioLabel, type GenRequest, type UserAsset } from "@/lib/studio";
 import { useI18n } from "@/lib/i18n";
 import { useStudio } from "@/components/studio/store";
 import { MaintenanceNotice } from "@/components/studio/tool-controls";
@@ -21,13 +21,14 @@ function Genjutsu() {
   const { t, n, locale } = useI18n();
   const { genjutsuEnabled, genjutsuServers } = useStudio();
   const generate = useGenerate();
-  const [chosenServer, setChosenServer] = useState<number>(GENJUTSU.servers[0]);
+  const draft = useRemake("genjutsu");
+  const [chosenServer, setChosenServer] = useState<number>(draft?.settings.server ?? GENJUTSU.servers[0]);
   const server = pickGenjutsuServer(chosenServer, genjutsuEnabled, genjutsuServers);
   const serverName = server === null ? GENJUTSU.name : `${GENJUTSU.name} · ${t("server_number", { n: server })}`;
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(draft?.prompt ?? "");
   const [video, setVideo] = useState<RefVideo | null>(null);
-  const [images, setImages] = useState<UserAsset[]>([]);
-  const [res, setRes] = useState<string>(GENJUTSU.resolutions[0].id);
+  const [images, setImages] = useState<UserAsset[]>(() => draft?.refs.filter((ref) => ref.kind === "image").slice(0, GENJUTSU.maxImages) ?? []);
+  const [res, setRes] = useState<string>(GENJUTSU.resolutions.find((r) => r.id === draft?.settings.resolution)?.id ?? GENJUTSU.resolutions[0].id);
 
   // Only one reference video: a newly added one replaces the current one.
   const onVideo = async (list: UserAsset[]) => {
@@ -41,6 +42,14 @@ function Genjutsu() {
       toast.error(t("gj_video_unreadable", { name: next.name }));
     }
   };
+
+  // A recreated reference video is checked again, like a newly added one.
+  useEffect(() => {
+    const refVideo = draft?.refs.find((ref) => ref.kind === "video");
+    if (refVideo) void onVideo([refVideo]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const request: GenRequest = { tool: "genjutsu", modelId: "genjutsu", prompt, refs: [...(video ? [video.asset] : []), ...images], settings: { resolution: res, ...(server !== null ? { server } : {}) } };
 
   const cost = genjutsuCost(res);
   const ratio = video ? ratioLabel(video.width, video.height) : null;
@@ -89,7 +98,7 @@ function Genjutsu() {
             <p className="text-sm">{video ? t("seconds", { n: video.duration.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }) : <span className="text-muted-foreground">{t("gj_follows")}</span>}</p>
           </div>
           <div className="flex justify-between border-t border-border pt-4 text-sm"><span className="text-muted-foreground">{t("est_cost")}</span><span data-testid="gj-cost">{t("n_credits", { n: n(cost) })}</span></div>
-          <Button size="lg" disabled={server === null || !video || images.length === 0 || prompt.length > GENJUTSU.maxPromptChars} onClick={() => generate(serverName, prompt)}>{server === null ? t("maintenance") : t("generate")}</Button>
+          <Button size="lg" disabled={server === null || !video || images.length === 0 || prompt.length > GENJUTSU.maxPromptChars} onClick={() => generate(serverName, request)}>{server === null ? t("maintenance") : t("generate")}</Button>
         </aside>
       </div>
     </div>

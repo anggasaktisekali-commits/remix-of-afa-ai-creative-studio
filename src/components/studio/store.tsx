@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { canStartJob, defaultVideoControls, GENJUTSU, MOTION_CONTROL, type GenJob, type GalleryItem, type UserAsset, type VideoControls } from "@/lib/studio";
+import { canStartJob, defaultVideoControls, GENJUTSU, MOTION_CONTROL, type GenJob, type GenRequest, type GalleryItem, type UserAsset, type VideoControls } from "@/lib/studio";
 
 export type StudioUser = { email: string };
 
@@ -10,8 +10,11 @@ type Store = {
   gallery: GalleryItem[];
   // Generations in progress. startJob returns false when the user already runs the maximum.
   jobs: GenJob[];
-  startJob: (job: { name: string; prompt: string }) => boolean;
+  startJob: (job: { name: string; request: GenRequest }) => boolean;
   removeJob: (id: string) => void;
+  // The request handed from a result's "recreate" button to the tool page, which clears it once read.
+  remake: GenRequest | null;
+  setRemake: (request: GenRequest | null) => void;
   assets: UserAsset[];
   videoControls: VideoControls;
   genjutsuEnabled: boolean;
@@ -33,9 +36,10 @@ type Store = {
 
 const Ctx = createContext<Store | null>(null);
 
-export function StudioProvider({ children, initialUser = null }: { children: ReactNode; initialUser?: StudioUser | null }) {
+export function StudioProvider({ children, initialUser = null, initialGallery = [] }: { children: ReactNode; initialUser?: StudioUser | null; initialGallery?: GalleryItem[] }) {
   const [user, setUser] = useState<StudioUser | null>(initialUser);
-  const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [gallery, setGallery] = useState<GalleryItem[]>(initialGallery);
+  const [remake, setRemake] = useState<GenRequest | null>(null);
   const [jobs, setJobs] = useState<GenJob[]>([]);
   const [assets, setAssets] = useState<UserAsset[]>([]);
   const [videoControls, setVideoControls] = useState<VideoControls>(defaultVideoControls);
@@ -54,6 +58,7 @@ export function StudioProvider({ children, initialUser = null }: { children: Rea
       setJobs((current) => [{ ...job, id: crypto.randomUUID(), startedAt: now }, ...current]);
       return true;
     },
+    remake, setRemake,
     removeJob: (id) => setJobs((current) => current.filter((job) => job.id !== id)),
     assets,
     videoControls,

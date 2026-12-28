@@ -5,7 +5,7 @@ import { JobCard } from "@/components/studio/job-card";
 import { canStartJob, jobClock, jobFailed, type GenJob } from "@/lib/studio";
 
 const MIN = 60_000;
-const job = (startedAt: number, id = "a"): GenJob => ({ id, name: "Model", prompt: "p", startedAt });
+const job = (startedAt: number, id = "a"): GenJob => ({ id, name: "Model", startedAt, request: { tool: "video", modelId: "muse-2", prompt: "p", refs: [], settings: {} } });
 
 afterEach(() => vi.useRealTimers());
 
@@ -35,7 +35,7 @@ describe("generation jobs", () => {
     let start: (() => void) | undefined;
     function Probe() {
       const { startJob, jobs } = useStudio();
-      start = () => results.push(startJob({ name: "Model", prompt: "p" }));
+      start = () => results.push(startJob({ name: "Model", request: job(0).request }));
       return <output>{jobs.length}</output>;
     }
     render(<StudioProvider><Probe /></StudioProvider>);

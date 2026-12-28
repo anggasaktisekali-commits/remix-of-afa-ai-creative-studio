@@ -24,7 +24,7 @@ function Gallery() {
   const items = filterGallery(gallery, filter, sort, q);
   // Jobs in progress become videos, so they show under All and Video, before the finished results.
   const query = q.trim().toLowerCase();
-  const pending = filter === "all" || filter === "video" ? jobs.filter((job) => !query || job.prompt.toLowerCase().includes(query)) : [];
+  const pending = filter === "all" || filter === "video" ? jobs.filter((job) => !query || job.request.prompt.toLowerCase().includes(query)) : [];
   return (
     <div>
       <PageHeader title={t("nav_gallery")} subtitle={t("gallery_sub")} />

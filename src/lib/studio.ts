@@ -349,7 +349,12 @@ export function ratioLabel(width: number, height: number): string | null {
 
 // Generation jobs: the owner's backend gives up on a job after timeoutMinutes, and one user may run maxRunning at once.
 export const JOBS = { maxRunning: 10, timeoutMinutes: 60 } as const;
-export type GenJob = { id: string; name: string; prompt: string; startedAt: number };
+export type GenTool = "video" | "genjutsu" | "motion";
+export type GenSettings = { mode?: VideoModeId; ratio?: string; resolution?: string; duration?: number; server?: number };
+// Everything a generation used, so its result can show the references and be recreated with the same input.
+export type GenRequest = { tool: GenTool; modelId: string; prompt: string; refs: UserAsset[]; settings: GenSettings };
+export const TOOL_ROUTE = { video: "/video", genjutsu: "/genjutsu", motion: "/motion" } as const satisfies Record<GenTool, string>;
+export type GenJob = { id: string; name: string; startedAt: number; request: GenRequest };
 
 // A job still unfinished at the timeout counts as failed and frees its slot.
 export function jobFailed(job: GenJob, now: number): boolean {
@@ -378,6 +383,8 @@ export type GalleryItem = {
   credits: number;
   createdAt: number;
   favorite: boolean;
+  // Missing on results made before requests were recorded.
+  request?: GenRequest;
 };
 
 export type UserAsset = {

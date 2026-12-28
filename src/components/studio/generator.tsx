@@ -1,11 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Copy, Eraser, Upload, FolderOpen, X, Music2, Play } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useStudio } from "./store";
-import { JOBS, kindFromMime, roomFor, type UserAsset } from "@/lib/studio";
+import { JOBS, kindFromMime, roomFor, type GenRequest, type GenTool, type UserAsset } from "@/lib/studio";
 import { useI18n } from "@/lib/i18n";
 import { VideoLinkImport } from "./video-link-import";
 import { ReferenceCards } from "./reference-cards";
@@ -42,10 +42,18 @@ export function probeAudioDuration(url: string): Promise<number> {
 export function useGenerate() {
   const { startJob } = useStudio();
   const { t, n } = useI18n();
-  return (name: string, prompt: string) => {
-    if (startJob({ name, prompt })) toast.success(t("job_started"));
+  return (name: string, request: GenRequest) => {
+    if (startJob({ name, request })) toast.success(t("job_started"));
     else toast.error(t("job_limit", { n: n(JOBS.maxRunning) }));
   };
+}
+
+// The request handed over by a result's "recreate" button: read once when the tool page opens, then cleared.
+export function useRemake(tool: GenTool): GenRequest | null {
+  const { remake, setRemake } = useStudio();
+  const [draft] = useState(() => (remake?.tool === tool ? remake : null));
+  useEffect(() => { if (draft) setRemake(null); }, [draft, setRemake]);
+  return draft;
 }
 
 export function PromptBox({ prompt, setPrompt, max = 2000 }: { prompt: string; setPrompt: (s: string) => void; max?: number }) {
@@ -160,6 +168,7 @@ export function Choice<T extends string | number>({ label, value, options, onCha
             <button
               key={o}
               disabled={off}
+              aria-pressed={o === value && !off}
               title={off ? t("option_off") : undefined}
               onClick={() => onChange(o)}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-60 ${o === value && !off ? "border-foreground" : "border-border text-muted-foreground"}`}
