@@ -270,6 +270,11 @@ export function defaultVideoControls(): VideoControls {
   }]));
 }
 
+// Controls saved before a model was added lack its entry; fill those from the defaults.
+export function fillVideoControls(controls: VideoControls): VideoControls {
+  return VIDEO_MODELS.every((model) => controls[model.id]) ? controls : { ...defaultVideoControls(), ...controls };
+}
+
 export function videoDurationEnabled(control: VideoModelControl, resolution: string | null, duration: number): boolean {
   return resolution !== null && control.resolutions[resolution] === true && control.durations[resolution]?.[duration] === true;
 }

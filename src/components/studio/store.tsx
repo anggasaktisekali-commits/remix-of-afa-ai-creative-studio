@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { canStartJob, defaultVideoControls, GENJUTSU, MOTION_CONTROL, type GenJob, type GenRequest, type GalleryItem, type UserAsset, type VideoControls } from "@/lib/studio";
+import { canStartJob, defaultVideoControls, fillVideoControls, GENJUTSU, MOTION_CONTROL, type GenJob, type GenRequest, type GalleryItem, type UserAsset, type VideoControls } from "@/lib/studio";
 
 export type StudioUser = { email: string };
 
@@ -61,7 +61,7 @@ export function StudioProvider({ children, initialUser = null, initialGallery = 
     remake, setRemake,
     removeJob: (id) => setJobs((current) => current.filter((job) => job.id !== id)),
     assets,
-    videoControls,
+    videoControls: fillVideoControls(videoControls),
     genjutsuEnabled, motionEnabled, motionModels, setGenjutsuEnabled, setMotionEnabled,
     genjutsuServers,
     setGenjutsuServerEnabled: (server, enabled) => setGenjutsuServers((current) => current[server] === undefined ? current : { ...current, [server]: enabled }),
@@ -70,17 +70,20 @@ export function StudioProvider({ children, initialUser = null, initialGallery = 
     removeGallery: (id) => setGallery((g) => g.filter((i) => i.id !== id)),
     addAssets: (a) => setAssets((s) => [...a, ...s]),
     removeAsset: (id) => setAssets((s) => s.filter((i) => i.id !== id)),
-    setModelEnabled: (id, enabled) => setVideoControls((current) => {
+    setModelEnabled: (id, enabled) => setVideoControls((saved) => {
+      const current = fillVideoControls(saved);
       const control = current[id];
       if (!control) return current;
       return { ...current, [id]: { ...control, enabled } };
     }),
-    setResolutionEnabled: (id, resolution, enabled) => setVideoControls((current) => {
+    setResolutionEnabled: (id, resolution, enabled) => setVideoControls((saved) => {
+      const current = fillVideoControls(saved);
       const control = current[id];
       if (!control) return current;
       return { ...current, [id]: { ...control, resolutions: { ...control.resolutions, [resolution]: enabled } } };
     }),
-    setDurationEnabled: (id, resolution, duration, enabled) => setVideoControls((current) => {
+    setDurationEnabled: (id, resolution, duration, enabled) => setVideoControls((saved) => {
+      const current = fillVideoControls(saved);
       const control = current[id];
       const durations = control?.durations[resolution];
       if (!control || !durations || durations[duration] === undefined) return current;
