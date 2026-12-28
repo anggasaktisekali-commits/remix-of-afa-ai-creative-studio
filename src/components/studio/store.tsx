@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { defaultVideoControls, GENJUTSU, MOTION_CONTROL, type GalleryItem, type UserAsset, type VideoControls } from "@/lib/studio";
+import { canStartJob, defaultVideoControls, GENJUTSU, MOTION_CONTROL, type GenJob, type GalleryItem, type UserAsset, type VideoControls } from "@/lib/studio";
 
 export type StudioUser = { email: string };
 
@@ -8,6 +8,10 @@ type Store = {
   user: StudioUser | null;
   signOut: () => void;
   gallery: GalleryItem[];
+  // Generations in progress. startJob returns false when the user already runs the maximum.
+  jobs: GenJob[];
+  startJob: (job: { name: string; prompt: string }) => boolean;
+  removeJob: (id: string) => void;
   assets: UserAsset[];
   videoControls: VideoControls;
   genjutsuEnabled: boolean;
@@ -32,6 +36,7 @@ const Ctx = createContext<Store | null>(null);
 export function StudioProvider({ children, initialUser = null }: { children: ReactNode; initialUser?: StudioUser | null }) {
   const [user, setUser] = useState<StudioUser | null>(initialUser);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [jobs, setJobs] = useState<GenJob[]>([]);
   const [assets, setAssets] = useState<UserAsset[]>([]);
   const [videoControls, setVideoControls] = useState<VideoControls>(defaultVideoControls);
   const [genjutsuEnabled, setGenjutsuEnabled] = useState(true);
@@ -42,6 +47,14 @@ export function StudioProvider({ children, initialUser = null }: { children: Rea
     user,
     signOut: () => setUser(null),
     gallery,
+    jobs,
+    startJob: (job) => {
+      const now = Date.now();
+      if (!canStartJob(jobs, now)) return false;
+      setJobs((current) => [{ ...job, id: crypto.randomUUID(), startedAt: now }, ...current]);
+      return true;
+    },
+    removeJob: (id) => setJobs((current) => current.filter((job) => job.id !== id)),
     assets,
     videoControls,
     genjutsuEnabled, motionEnabled, motionModels, setGenjutsuEnabled, setMotionEnabled,

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { GalleryHorizontalEnd, Search } from "lucide-react";
 import { PageHeader, EmptyState, FilterChips } from "@/components/studio/app-shell";
+import { JobCard } from "@/components/studio/job-card";
 import { GalleryCard } from "@/components/studio/gallery-card";
 import { useStudio } from "@/components/studio/store";
 import { Input } from "@/components/ui/input";
@@ -15,12 +16,15 @@ export const Route = createFileRoute("/gallery")({
 });
 
 function Gallery() {
-  const { gallery } = useStudio();
+  const { gallery, jobs } = useStudio();
   const { t } = useI18n();
   const [filter, setFilter] = useState<GalleryFilter>("all");
   const [sort, setSort] = useState<SortOrder>("newest");
   const [q, setQ] = useState("");
   const items = filterGallery(gallery, filter, sort, q);
+  // Jobs in progress become videos, so they show under All and Video, before the finished results.
+  const query = q.trim().toLowerCase();
+  const pending = filter === "all" || filter === "video" ? jobs.filter((job) => !query || job.prompt.toLowerCase().includes(query)) : [];
   return (
     <div>
       <PageHeader title={t("nav_gallery")} subtitle={t("gallery_sub")} />
@@ -34,10 +38,10 @@ function Gallery() {
           </select>
         </div>
       </div>
-      {items.length === 0 ? (
+      {items.length === 0 && pending.length === 0 ? (
         <EmptyState icon={GalleryHorizontalEnd} title={t("no_results")} text={t("no_results_text")} action={<Button asChild><Link to="/video">{t("make_video")}</Link></Button>} />
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">{items.map((i) => <GalleryCard key={i.id} item={i} />)}</div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">{pending.map((job) => <JobCard key={job.id} job={job} />)}{items.map((i) => <GalleryCard key={i.id} item={i} />)}</div>
       )}
     </div>
   );

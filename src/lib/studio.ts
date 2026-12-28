@@ -347,6 +347,27 @@ export function ratioLabel(width: number, height: number): string | null {
   return Math.max(a, b) <= 64 ? `${a}:${b}` : null;
 }
 
+// Generation jobs: the owner's backend gives up on a job after timeoutMinutes, and one user may run maxRunning at once.
+export const JOBS = { maxRunning: 10, timeoutMinutes: 60 } as const;
+export type GenJob = { id: string; name: string; prompt: string; startedAt: number };
+
+// A job still unfinished at the timeout counts as failed and frees its slot.
+export function jobFailed(job: GenJob, now: number): boolean {
+  return now - job.startedAt >= JOBS.timeoutMinutes * 60_000;
+}
+export function runningJobs(jobs: GenJob[], now: number): GenJob[] {
+  return jobs.filter((job) => !jobFailed(job, now));
+}
+export function canStartJob(jobs: GenJob[], now: number): boolean {
+  return runningJobs(jobs, now).length < JOBS.maxRunning;
+}
+// Elapsed time as MM:SS from 00:00, stopping at the timeout.
+export function jobClock(job: GenJob, now: number): string {
+  const seconds = Math.min(Math.max(Math.floor((now - job.startedAt) / 1000), 0), JOBS.timeoutMinutes * 60);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+}
+
 export type GalleryItem = {
   id: string;
   kind: "video" | "image";

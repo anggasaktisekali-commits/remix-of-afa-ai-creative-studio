@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
 import { PageHeader, FilterChips, AvailableToggle } from "@/components/studio/app-shell";
-import { PromptBox, References, probeVideo } from "@/components/studio/generator";
+import { useGenerate, PromptBox, References, probeVideo } from "@/components/studio/generator";
 import { Button } from "@/components/ui/button";
 import { MOTION_CONTROL, motionCost, motionFamily, visibleMotionModels, pickSingle, videoLengthOk, videoModelLabel, type UserAsset } from "@/lib/studio";
 import { useI18n } from "@/lib/i18n";
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/motion")({
 function Motion() {
   const { t, n, lang } = useI18n();
   const { motionEnabled, motionModels } = useStudio();
+  const generate = useGenerate();
   const [prompt, setPrompt] = useState("");
   const [video, setVideo] = useState<UserAsset | null>(null);
   const [image, setImage] = useState<UserAsset | null>(null);
@@ -98,7 +99,7 @@ function Motion() {
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">{t("est_cost")}</span><span data-testid="mc-cost">{t("n_credits", { n: n(unavailable ? 0 : motionCost(activeModelId!)) })}</span></div>
             <p className="mt-1 text-xs text-muted-foreground">{t("mc_flat")}</p>
           </div>
-          <Button size="lg" disabled={unavailable || !video || !image || prompt.length > MOTION_CONTROL.maxPromptChars} onClick={() => toast.info(t("not_connected", { name: activeModel ? videoModelLabel(activeModel, lang) : MOTION_CONTROL.name }))}>{unavailable ? t("maintenance") : t("generate")}</Button>
+          <Button size="lg" disabled={unavailable || !video || !image || prompt.length > MOTION_CONTROL.maxPromptChars} onClick={() => generate(activeModel ? videoModelLabel(activeModel, lang) : MOTION_CONTROL.name, prompt)}>{unavailable ? t("maintenance") : t("generate")}</Button>
         </aside>
       </div>
     </div>

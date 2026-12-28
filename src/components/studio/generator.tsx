@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useStudio } from "./store";
-import { kindFromMime, roomFor, type UserAsset } from "@/lib/studio";
+import { JOBS, kindFromMime, roomFor, type UserAsset } from "@/lib/studio";
 import { useI18n } from "@/lib/i18n";
 import { VideoLinkImport } from "./video-link-import";
 import { ReferenceCards } from "./reference-cards";
@@ -36,6 +36,16 @@ export function probeAudioDuration(url: string): Promise<number> {
     audio.onerror = () => { cleanup(); reject(new Error("unreadable")); };
     audio.src = url;
   });
+}
+
+// Starts a generation job for the Generate buttons, or tells the user they are at the running-job limit.
+export function useGenerate() {
+  const { startJob } = useStudio();
+  const { t, n } = useI18n();
+  return (name: string, prompt: string) => {
+    if (startJob({ name, prompt })) toast.success(t("job_started"));
+    else toast.error(t("job_limit", { n: n(JOBS.maxRunning) }));
+  };
 }
 
 export function PromptBox({ prompt, setPrompt, max = 2000 }: { prompt: string; setPrompt: (s: string) => void; max?: number }) {

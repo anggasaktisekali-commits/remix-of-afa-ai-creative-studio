@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Check } from "lucide-react";
 import { PageHeader, FilterChips, AvailableToggle } from "@/components/studio/app-shell";
 import { ModelGlyph } from "@/components/studio/model-glyph";
-import { PromptBox, References, Choice, probeVideo, probeAudioDuration } from "@/components/studio/generator";
+import { useGenerate, PromptBox, References, Choice, probeVideo, probeAudioDuration } from "@/components/studio/generator";
 import { Button } from "@/components/ui/button";
 import { useStudio } from "@/components/studio/store";
 import { VIDEO_MODELS, videoModelLabel, videoCost, videoDurationEnabled, visibleVideoModels, checkRefs, checkModeRefs, REF_VIDEO_MAX_BYTES, REF_AUDIO_MAX_BYTES, type UserAsset, type VideoModeId } from "@/lib/studio";
@@ -21,6 +21,7 @@ function VideoGenerator() {
   const search = Route.useSearch();
   const { t, n, lang } = useI18n();
   const { videoControls } = useStudio();
+  const generate = useGenerate();
   const requested = VIDEO_MODELS.find((m) => m.id === search.model);
   const initial = requested ?? VIDEO_MODELS.find((m) => videoControls[m.id]?.enabled) ?? VIDEO_MODELS[0]!;
   const [modelId, setModelId] = useState(initial.id);
@@ -198,7 +199,7 @@ function VideoGenerator() {
           <Choice label={t("duration")} value={dur} options={model.durations} onChange={setDurChoice} disabled={model.durations.filter((d) => !videoDurationEnabled(control, res, d))} fmt={(d) => t("seconds", { n: n(d) })} />
           <div className="flex justify-between border-t border-border pt-4 text-sm"><span className="text-muted-foreground">{t("est_cost")}</span><span>{t("n_credits", { n: n(cost) })}</span></div>
           {refIssue && <p role="alert" className="text-xs text-destructive">{t(refIssue.key, { n: n(refIssue.n) })}</p>}
-          <Button size="lg" disabled={checkingRefs || refIssue !== null || !control.enabled || res === null || dur === null || !prompt.trim() || prompt.length > model.maxPromptChars} onClick={() => toast.info(t("not_connected", { name: videoModelLabel(model, lang) }))}>{t("generate")}</Button>
+          <Button size="lg" disabled={checkingRefs || refIssue !== null || !control.enabled || res === null || dur === null || !prompt.trim() || prompt.length > model.maxPromptChars} onClick={() => generate(videoModelLabel(model, lang), prompt)}>{t("generate")}</Button>
         </aside>
       </div>
     </div>
