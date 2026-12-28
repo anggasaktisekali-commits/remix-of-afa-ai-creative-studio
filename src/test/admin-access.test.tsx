@@ -19,8 +19,9 @@ describe("admin access", () => {
   });
 
   it.each([["a signed-in user", { email: "user@gmail.com" }], ["a visitor", null]] as const)("%s cannot reach the maintenance controls", (_who, user) => {
-    render(<StudioProvider initialUser={user}><AdminPanel /></StudioProvider>);
+    const { container } = render(<StudioProvider initialUser={user}><AdminPanel /></StudioProvider>);
     expect(screen.queryAllByRole("switch")).toHaveLength(0);
-    expect(screen.getByText("Khusus admin")).toBeInTheDocument();
+    // Nothing at all is shown, so nobody learns an admin panel exists.
+    expect(container).toBeEmptyDOMElement();
   });
 });

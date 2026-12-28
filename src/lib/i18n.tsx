@@ -188,8 +188,6 @@ export const DICT = {
   logout: ["Log out", "Log out", "Log keluar", "تسجيل الخروج", "退出登录"],
   admin_panel: ["Panel admin", "Admin panel", "Panel admin", "لوحة المشرف", "管理面板"],
   admin_panel_text: ["Atur maintenance model dan alat", "Manage model and tool maintenance", "Urus penyelenggaraan model dan alat", "إدارة صيانة النماذج والأدوات", "管理模型和工具的维护状态"],
-  admin_only_title: ["Khusus admin", "Admins only", "Admin sahaja", "للمشرف فقط", "仅限管理员"],
-  admin_only_text: ["Halaman ini hanya bisa dibuka oleh akun admin.", "Only the admin account can open this page.", "Halaman ini hanya boleh dibuka oleh akaun admin.", "لا يمكن فتح هذه الصفحة إلا بحساب المشرف.", "只有管理员账号可以打开此页面。"],
   owner_controls: ["Kendali maintenance fitur model video", "Video model feature maintenance controls", "Kawalan penyelenggaraan ciri model video", "التحكم في صيانة ميزات نماذج الفيديو", "视频模型功能维护控制"],
   tool_maintenance_controls: ["Kendali maintenance tool", "Tool maintenance controls", "Kawalan penyelenggaraan alat", "التحكم في صيانة الأدوات", "工具维护控制"],
   owner_controls_sub: ["Matikan model untuk maintenance atau batasi resolusi dan durasi yang bisa dipilih pengguna.", "Disable models for maintenance or limit the resolutions and durations users can select.", "Matikan model untuk penyelenggaraan atau hadkan resolusi dan tempoh yang boleh dipilih pengguna.", "عطّل النماذج للصيانة أو حدّد الدقات والمدد التي يمكن للمستخدمين اختيارها.", "可停用模型进行维护，或限制用户可选的分辨率和时长。"],
