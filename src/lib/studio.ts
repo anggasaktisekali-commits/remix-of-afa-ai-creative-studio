@@ -139,7 +139,7 @@ const BASE_VIDEO_MODELS: VideoModel[] = [
     modes: [
       { id: "text-to-video", labelKey: "mode_text_video" },
       { id: "frame-to-video", labelKey: "mode_frame_video", refLimits: imageOnlyRefs(1), minImages: 1 },
-      { id: "reference-to-video", labelKey: "mode_reference_video", refLimits: imageOnlyRefs(6) },
+      { id: "reference-to-video", labelKey: "mode_reference_video", refLimits: imageOnlyRefs(5) },
     ] },
   {
     id: "muse-2",

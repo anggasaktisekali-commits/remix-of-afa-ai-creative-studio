@@ -34,4 +34,4 @@
 - [x] Pengaturan jadi menu akun (profil, Log out, Kredit di HP, Affiliate, API); Affiliate dan API keluar dari sidebar PC; kendali maintenance pindah ke panel admin /admin khusus afatechsupport@gmail.com; alamat admin tampil sebagai halaman tidak ditemukan bagi selain admin
 - [ ] Login Google asli + pengecekan admin di server + maintenance tersimpan global (menunggu pilihan pemilik: Lovable Cloud atau VPS/Cloudflare sendiri)
 - [ ] Komisi affiliate: hanya dari top up pertama tiap undangan (dicatat saat pembayaran tersambung)
-- [x] Gemini Omni 1.2 Flash Server 1: prompt 4.500 karakter, Teks/Frame/Reference to Video (Frame wajib 1 gambar awal, Reference maks 6 gambar); Server 2/3 belum diubah
+- [x] Gemini Omni 1.2 Flash Server 1: prompt 4.500 karakter, Teks/Frame/Reference to Video (Frame wajib 1 gambar awal, Reference maks 5 gambar); Server 2/3 belum diubah
