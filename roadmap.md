@@ -35,5 +35,5 @@
 - [ ] Login Google asli + pengecekan admin di server + maintenance tersimpan global (menunggu pilihan pemilik: Lovable Cloud atau VPS/Cloudflare sendiri)
 - [ ] Komisi affiliate: hanya dari top up pertama tiap undangan (dicatat saat pembayaran tersambung)
 - [x] Gemini Omni 1.2 Flash Server 1: prompt 4.500 karakter, Teks/Frame/Reference to Video (Frame wajib 1 gambar awal, Reference maks 5 gambar); Server 2/3 belum diubah
-- [x] Kartu job langsung di Galeri dengan nama model: timer 00:00 (bukan persentase), gagal setelah 60 menit, maksimal 10 job berjalan per user
+- [x] Kartu Galeri 16:9 (HP 1 per baris, PC 2 per baris). Kartu job langsung di Galeri dengan nama model: timer 00:00 (bukan persentase), gagal setelah 60 menit, maksimal 10 job berjalan per user
 - [ ] Job selesai otomatis dan masuk Galeri (menunggu layanan AI tersambung); batas 10 job dan 60 menit juga harus dicek di server

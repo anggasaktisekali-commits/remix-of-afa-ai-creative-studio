@@ -16,7 +16,7 @@ export function GalleryCard({ item }: { item: GalleryItem }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button className="group relative aspect-square overflow-hidden rounded-xl border border-border bg-muted text-start">
+        <button className="group relative aspect-video overflow-hidden rounded-xl border border-border bg-muted text-start">
           {item.kind === "video" ? <video src={item.url} preload="none" className="h-full w-full object-cover" /> : <img src={item.url} alt={item.prompt} loading="lazy" className="h-full w-full object-cover" />}
           {item.kind === "video" && <Play className="absolute start-3 top-3 h-4 w-4" />}
           {item.favorite && <Heart className="absolute end-3 top-3 h-4 w-4 fill-foreground" />}

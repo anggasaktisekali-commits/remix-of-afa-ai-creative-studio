@@ -16,7 +16,7 @@ export function JobCard({ job }: { job: GenJob }) {
     return () => clearInterval(id);
   }, [failed]);
   return (
-    <div className="relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-xl border border-border bg-muted p-3 text-center">
+    <div className="relative flex aspect-video flex-col items-center justify-center overflow-hidden rounded-xl border border-border bg-muted p-3 text-center">
       {!failed && <div className="bg-chrome animate-sheen absolute inset-0 opacity-30" aria-hidden="true" />}
       <div className="relative flex min-w-0 max-w-full flex-col items-center">
         {failed ? <TriangleAlert className="h-6 w-6 text-destructive" aria-hidden="true" /> : <LoaderCircle className="h-6 w-6 animate-spin text-silver motion-reduce:animate-none" aria-hidden="true" />}

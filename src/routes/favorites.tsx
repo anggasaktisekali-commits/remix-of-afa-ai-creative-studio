@@ -16,7 +16,7 @@ function Favorites() {
     return (
       <div>
         <PageHeader title={t("nav_favorites")} subtitle={t("fav_sub")} />
-        {items.length === 0 ? <EmptyState icon={Heart} title={t("no_fav")} text={t("no_fav_text")} /> : <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{items.map((i) => <GalleryCard key={i.id} item={i} />)}</div>}
+        {items.length === 0 ? <EmptyState icon={Heart} title={t("no_fav")} text={t("no_fav_text")} /> : <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{items.map((i) => <GalleryCard key={i.id} item={i} />)}</div>}
       </div>
     );
 }

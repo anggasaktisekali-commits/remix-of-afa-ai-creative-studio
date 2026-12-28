@@ -41,7 +41,7 @@ function Gallery() {
       {items.length === 0 && pending.length === 0 ? (
         <EmptyState icon={GalleryHorizontalEnd} title={t("no_results")} text={t("no_results_text")} action={<Button asChild><Link to="/video">{t("make_video")}</Link></Button>} />
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">{pending.map((job) => <JobCard key={job.id} job={job} />)}{items.map((i) => <GalleryCard key={i.id} item={i} />)}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{pending.map((job) => <JobCard key={job.id} job={job} />)}{items.map((i) => <GalleryCard key={i.id} item={i} />)}</div>
       )}
     </div>
   );
