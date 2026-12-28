@@ -12,7 +12,7 @@ describe("video model options", () => {
     expect(model(id)?.durations).toEqual([5, 15, 30, 45]);
   });
   it("the original four models offer six ratios at 480p and 720p", () => {
-    expect(VIDEO_MODELS).toHaveLength(24);
+    expect(VIDEO_MODELS).toHaveLength(30);
     for (const m of VIDEO_MODELS.filter((m) => !m.server).slice(0, 4)) {
       expect(m.aspectRatios).toEqual(RATIOS);
       expect(m.resolutions).toEqual(["480p", "720p"]);
@@ -30,6 +30,19 @@ describe("video model options", () => {
     expect(videoCost(wan, 30)).toBe(300);
     expect(videoCost(prime, 5)).toBe(600);
     expect(videoCost(prime, 30)).toBe(600);
+  });
+  it("Seedance 2.6 and 2.6 Flash with their servers come first, before Seedance 2.5", () => {
+    expect(VIDEO_MODELS.slice(0, 7).map((m) => m.id)).toEqual(["seedance-2.6", "seedance-2.6-server-2", "seedance-2.6-server-3", "seedance-2.6-flash", "seedance-2.6-flash-server-2", "seedance-2.6-flash-server-3", "seedance-2.5"]);
+  });
+  it.each([["seedance-2.6", "seedance-2.5"], ["seedance-2.6-flash", "seedance-2.5-flash"]])("%s costs 300 credits more than %s", (newer, older) => {
+    for (const resolution of ["480p", "720p"]) for (const seconds of [5, 15, 30]) {
+      expect(videoCost(model(newer)!, seconds, resolution)).toBe(videoCost(model(older)!, seconds, resolution) + 300);
+    }
+    expect(videoCost(model("seedance-2.6")!, 5, "720p")).toBe(340);
+    expect(videoCost(model("seedance-2.6-flash")!, 30, "480p")).toBe(420);
+  });
+  it("Seedance 2.6 and 2.6 Flash have different descriptions", () => {
+    for (const lang of ["id", "en", "ms", "ar", "zh"] as const) expect(model("seedance-2.6")!.description[lang]).not.toBe(model("seedance-2.6-flash")!.description[lang]);
   });
   it("Gemini Omni 1.2 Flash offers 5/10/15 seconds, vertical or horizontal, at 720p or 1080p", () => {
     expect(model("gemini-omni-1.2-flash")?.durations).toEqual([5, 10, 15]);

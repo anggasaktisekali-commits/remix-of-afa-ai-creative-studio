@@ -8,8 +8,8 @@ import { translate } from "@/lib/i18n";
 describe("manual server cards", () => {
   it("each base model has two extra cards with identical limits and prices", () => {
     const bases = VIDEO_MODELS.filter((model) => !model.server);
-    expect(bases).toHaveLength(8);
-    expect(new Set(VIDEO_MODELS.map((model) => model.id)).size).toBe(24);
+    expect(bases).toHaveLength(10);
+    expect(new Set(VIDEO_MODELS.map((model) => model.id)).size).toBe(30);
     for (const base of bases) {
       const servers = VIDEO_MODELS.filter((model) => model.baseModelId === base.id);
       expect(servers.map((model) => model.server)).toEqual([2, 3]);

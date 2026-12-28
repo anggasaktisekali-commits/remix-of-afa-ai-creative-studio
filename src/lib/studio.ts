@@ -27,6 +27,12 @@ import mushroomsCover from "@/assets/model-server-mushrooms.webp.asset.json";
 import templeCover from "@/assets/model-server-temple.webp.asset.json";
 import waterfallCover from "@/assets/model-server-waterfall.webp.asset.json";
 import perfumeCover from "@/assets/model-server-perfume.webp.asset.json";
+import seedance26Cover from "@/assets/model-seedance-26-jet.webp.asset.json";
+import seedance26Server2Cover from "@/assets/model-seedance-26-underwater.webp.asset.json";
+import seedance26Server3Cover from "@/assets/model-seedance-26-phoenix.webp.asset.json";
+import seedance26FlashCover from "@/assets/model-seedance-26-pyramid.webp.asset.json";
+import seedance26FlashServer2Cover from "@/assets/model-seedance-26-chrome.webp.asset.json";
+import seedance26FlashServer3Cover from "@/assets/model-seedance-26-balloon.webp.asset.json";
 import { translate } from "./i18n";
 
 export type MediaKind = "video" | "image" | "audio";
@@ -125,11 +131,20 @@ const MUSE2_PRICES = {
   "720p": { 10: 100, 15: 125, 30: 200, 45: 300, 60: 400 },
   "1080p": { 10: 200, 15: 225, 30: 300, 45: 400, 60: 500 },
 };
+// Seedance credits per second, and what each Seedance 2.6 video costs on top of the same 2.5 video.
+const SEEDANCE_RATE = 8;
+const SEEDANCE_FLASH_RATE = 4;
+const SEEDANCE_26_EXTRA = 300;
+const seedance26Prices = (rate: number): Record<string, Record<number, number>> =>
+  Object.fromEntries(RESOLUTIONS.map((resolution) => [resolution, Object.fromEntries(SEEDANCE_DURATIONS.map((seconds) => [seconds, seconds * rate + SEEDANCE_26_EXTRA]))]));
 const imageOnlyRefs = (maxImages: number): RefLimits => ({ maxImages, maxVideos: 0, maxAudios: 0, maxVideoSeconds: 0, maxAudioSeconds: 0 });
 
 const BASE_VIDEO_MODELS: VideoModel[] = [
-  { id: "seedance-2.5", name: "Seedance 2.5", description: { id: "Gerakan sinematik dengan detail tinggi.", en: "Cinematic motion with rich detail.", ms: "Gerakan sinematik dengan perincian tinggi.", ar: "حركة سينمائية بتفاصيل عالية.", zh: "电影级运镜，细节丰富。" }, glyph: "wave", icon: seedanceIcon.url, cover: seedanceCover.url, videoCoverPosition: "85% 15%", available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: SEEDANCE_DURATIONS, pricing: "per-second", creditsPerSecond: 8, refLimits: SEEDANCE_REFS, maxPromptChars: 20000 },
-  { id: "seedance-2.5-flash", name: "Seedance 2.5 Flash", description: { id: "Hasil cepat untuk eksplorasi ide.", en: "Fast results for exploring ideas.", ms: "Hasil pantas untuk meneroka idea.", ar: "نتائج سريعة لاستكشاف الأفكار.", zh: "快速出片，适合探索创意。" }, glyph: "bolt", icon: seedanceIcon.url, cover: seedanceFlashCover.url, available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: SEEDANCE_DURATIONS, pricing: "per-second", creditsPerSecond: 4, refLimits: SEEDANCE_FLASH_REFS, maxPromptChars: 15000 },
+  // Limits for 2.6 mirror 2.5 until the owner gives its own.
+  { id: "seedance-2.6", name: "Seedance 2.6", description: { id: "Kualitas sinematik generasi terbaru dengan gerakan presisi.", en: "Next-generation cinematic quality with precise motion.", ms: "Kualiti sinematik generasi terbaharu dengan gerakan yang tepat.", ar: "جودة سينمائية من الجيل الجديد بحركة دقيقة.", zh: "新一代电影级画质，动作精准。" }, glyph: "wave", icon: seedanceIcon.url, cover: seedance26Cover.url, available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: SEEDANCE_DURATIONS, pricing: "matrix", creditsByResolution: seedance26Prices(SEEDANCE_RATE), refLimits: SEEDANCE_REFS, maxPromptChars: 20000 },
+  { id: "seedance-2.6-flash", name: "Seedance 2.6 Flash", description: { id: "Produksi lebih cepat tanpa mengorbankan ketajaman visual.", en: "Faster production without sacrificing visual sharpness.", ms: "Penghasilan lebih pantas tanpa menjejaskan ketajaman visual.", ar: "إنتاج أسرع دون التنازل عن وضوح الصورة.", zh: "出片更快，画面依然清晰锐利。" }, glyph: "bolt", icon: seedanceIcon.url, cover: seedance26FlashCover.url, available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: SEEDANCE_DURATIONS, pricing: "matrix", creditsByResolution: seedance26Prices(SEEDANCE_FLASH_RATE), refLimits: SEEDANCE_FLASH_REFS, maxPromptChars: 15000 },
+  { id: "seedance-2.5", name: "Seedance 2.5", description: { id: "Gerakan sinematik dengan detail tinggi.", en: "Cinematic motion with rich detail.", ms: "Gerakan sinematik dengan perincian tinggi.", ar: "حركة سينمائية بتفاصيل عالية.", zh: "电影级运镜，细节丰富。" }, glyph: "wave", icon: seedanceIcon.url, cover: seedanceCover.url, videoCoverPosition: "85% 15%", available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: SEEDANCE_DURATIONS, pricing: "per-second", creditsPerSecond: SEEDANCE_RATE, refLimits: SEEDANCE_REFS, maxPromptChars: 20000 },
+  { id: "seedance-2.5-flash", name: "Seedance 2.5 Flash", description: { id: "Hasil cepat untuk eksplorasi ide.", en: "Fast results for exploring ideas.", ms: "Hasil pantas untuk meneroka idea.", ar: "نتائج سريعة لاستكشاف الأفكار.", zh: "快速出片，适合探索创意。" }, glyph: "bolt", icon: seedanceIcon.url, cover: seedanceFlashCover.url, available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: SEEDANCE_DURATIONS, pricing: "per-second", creditsPerSecond: SEEDANCE_FLASH_RATE, refLimits: SEEDANCE_FLASH_REFS, maxPromptChars: 15000 },
   { id: "black-falcon", name: "HappyWan", description: { id: "Kontrol kamera presisi dan realistis.", en: "Precise, realistic camera control.", ms: "Kawalan kamera yang tepat dan realistik.", ar: "تحكم دقيق وواقعي بالكاميرا.", zh: "精准、真实的镜头控制。" }, glyph: "wing", icon: wanIcon.url, cover: happywanCover.url, available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: FALCON_DURATIONS, pricing: "per-second", creditsPerSecond: 10, refLimits: FALCON_REFS, maxPromptChars: 20000 },
   // Description, credits and prompt limit for Prime are placeholders until the owner confirms them.
   { id: "black-falcon-prime", name: "HappyWan Prime", description: { id: "Kualitas tertinggi untuk hasil akhir.", en: "Top quality for final results.", ms: "Kualiti tertinggi untuk hasil akhir.", ar: "أعلى جودة للنتائج النهائية.", zh: "最高画质，适合成片。" }, glyph: "crest", icon: wanIcon.url, cover: happywanPrimeCover.url, available: false, aspectRatios: RATIOS, resolutions: RESOLUTIONS, durations: FALCON_DURATIONS, pricing: "per-second", creditsPerSecond: 14, refLimits: FALCON_REFS, maxPromptChars: 20000 },
@@ -172,6 +187,10 @@ const BASE_VIDEO_MODELS: VideoModel[] = [
 
 // Own artwork per server card; a card not listed here falls back to its base model picture.
 const SERVER_COVERS: Record<string, string> = {
+  "seedance-2.6-server-2": seedance26Server2Cover.url,
+  "seedance-2.6-server-3": seedance26Server3Cover.url,
+  "seedance-2.6-flash-server-2": seedance26FlashServer2Cover.url,
+  "seedance-2.6-flash-server-3": seedance26FlashServer3Cover.url,
   "seedance-2.5-server-2": shipCover.url,
   "seedance-2.5-server-3": astronautCover.url,
   "seedance-2.5-flash-server-2": horseCover.url,

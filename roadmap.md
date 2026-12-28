@@ -38,3 +38,4 @@
 - [x] Kartu Galeri 16:9 (HP 1 per baris, PC 2 per baris). Kartu job langsung di Galeri dengan nama model: timer 00:00 (bukan persentase), gagal setelah 60 menit, maksimal 10 job berjalan per user
 - [ ] Job selesai otomatis dan masuk Galeri (menunggu layanan AI tersambung); batas 10 job dan 60 menit juga harus dicek di server
 - [x] Jendela hasil: video tidak melebihi layar, menampilkan referensi gambar/video/audio yang dipakai; Buat Ulang membawa model, pengaturan, prompt, dan semua referensi (Video Generator, Genjutsu, Motion Control)
+- [x] Seedance 2.6 dan 2.6 Flash (+Server 2/3) di urutan awal dengan gambar kartu sendiri; harga +300 kredit per video dari 2.5; batas lain disamakan dengan 2.5
